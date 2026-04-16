@@ -1,17 +1,34 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
+	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
 const STATUS_SUCCESS = 200
 
 func main() {
+	godotenv.Load()
+
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatalln("Could not connect to database.")
+	}
+
 	const port = "8080"
 	const addr = ":" + port
 	serveMux := http.NewServeMux()
-	apiCfg := apiConfig{}
+
+	apiCfg := apiConfig{
+		dbQueries: database.New(db),
+	}
 
 	serveMux.Handle(
 		"/app/",
