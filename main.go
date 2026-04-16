@@ -38,6 +38,7 @@ type Chirp struct {
 const STATUS_SUCCESS_200 = 200
 const STATUS_SUCCESS_CREATED = 201
 const STATUS_ERROR_400 = 400
+const STATUS_ERROR_UNAUTHORIZED = 401
 const STATUS_ERROR_FORBIDDEN = 403
 const STATUS_ERROR_NOT_FOUND = 404
 const STATUS_ERROR_CONFLICT = 409
@@ -75,6 +76,7 @@ func main() {
 	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
 
 	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	serveMux.HandleFunc("POST /api/login", apiCfg.handlerLogIn)
 
 	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerCreateChirp)
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerListChiprs)
