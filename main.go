@@ -81,7 +81,7 @@ func main() {
 	serveMux.HandleFunc("GET /api/chirps/{id}", apiCfg.handlerGetChirp)
 
 	server := http.Server{
-		Addr:    ":8080",
+		Addr:    addr,
 		Handler: serveMux,
 	}
 	log.Printf("Server listening on http://localhost%s", addr)
