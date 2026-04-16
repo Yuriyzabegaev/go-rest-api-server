@@ -18,6 +18,6 @@ func (cfg *apiConfig) handlerReset(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, STATUS_ERROR_500, "Failed to remove users.")
 	}
 
-	w.WriteHeader(STATUS_SUCCESS)
+	w.WriteHeader(STATUS_SUCCESS_200)
 	w.Write([]byte("200 OK"))
 }

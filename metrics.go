@@ -5,7 +5,6 @@ import (
 	"net/http"
 )
 
-
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cfg.fileserverHits.Store(cfg.fileserverHits.Add(1))
@@ -15,7 +14,7 @@ func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 
 func (cfg *apiConfig) accessFileserverHits(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-	w.WriteHeader(STATUS_SUCCESS)
+	w.WriteHeader(STATUS_SUCCESS_200)
 	fmt.Fprintf(w,
 		`<html>
   <body>

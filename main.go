@@ -27,10 +27,20 @@ type User struct {
 	Email     string    `json:"email"`
 }
 
-const STATUS_SUCCESS = 200
+type Chirp struct {
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Body      string    `json:"body"`
+	UserId    uuid.UUID `json:"user_id"`
+}
+
+const STATUS_SUCCESS_200 = 200
 const STATUS_SUCCESS_CREATED = 201
-const STATUS_ERROR_CONFLICT = 409
+const STATUS_ERROR_400 = 400
 const STATUS_ERROR_FORBIDDEN = 403
+const STATUS_ERROR_NOT_FOUND = 404
+const STATUS_ERROR_CONFLICT = 409
 const STATUS_ERROR_500 = 500
 
 const ENV_PLATFORM_DEV = "dev"
@@ -63,9 +73,12 @@ func main() {
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
 
 	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
-	serveMux.HandleFunc("POST /api/validate_chirp", validateChirp)
 
 	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+
+	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerCreateChirp)
+	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerListChiprs)
+	serveMux.HandleFunc("GET /api/chirps/{id}", apiCfg.handlerGetChirp)
 
 	server := http.Server{
 		Addr:    ":8080",

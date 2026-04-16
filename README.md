@@ -23,6 +23,10 @@ curl -X POST http://localhost:8080/api/users -d '{
   "email": "user@example.com"
 }' | jq
 
-curl -X POST http://localhost:8080/admin/reset
+curl -X POST http://localhost:8080/admin/reset -d '{
+  "email": "user@example.com"
+}' | jq
+
+curl http://localhost:8080/chirps/ | jq
 
 ```
