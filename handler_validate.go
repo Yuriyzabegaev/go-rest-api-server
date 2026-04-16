@@ -1,8 +1,6 @@
 package main
 
 import (
-	"encoding/json"
-	"log"
 	"net/http"
 	"strings"
 )
@@ -21,15 +19,11 @@ func replaceWord(input []string, wordToReplace, replaceWith string) {
 }
 
 func validateChirp(w http.ResponseWriter, r *http.Request) {
-	decoder := json.NewDecoder(r.Body)
 	requestJson := struct {
 		Body string `json:"body"`
 	}{}
 
-	err := decoder.Decode(&requestJson)
-	if err != nil {
-		log.Printf("Error decoding parameters: %s", err)
-		respondWithError(w, 400, "Something went wrong")
+	if decodeJsonRequest(w, r, &requestJson) != nil {
 		return
 	}
 

@@ -26,3 +26,15 @@ func respondWithJSON(w http.ResponseWriter, code int, payload any) {
 		log.Printf("Failed to send response to %v. Error: %v", payload, err)
 	}
 }
+
+func decodeJsonRequest(w http.ResponseWriter, r *http.Request, requestJson any) error {
+	decoder := json.NewDecoder(r.Body)
+
+	err := decoder.Decode(&requestJson)
+	if err != nil {
+		log.Printf("Error decoding parameters: %s", err)
+		respondWithError(w, 400, "Something went wrong")
+		return err
+	}
+	return nil
+}

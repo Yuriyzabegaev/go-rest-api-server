@@ -37,12 +37,14 @@ func main() {
 		),
 	)
 
-	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
 
 	serveMux.HandleFunc("GET /admin/metrics", apiCfg.accessFileserverHits)
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.resetFileserverHits)
 
+	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
 	serveMux.HandleFunc("POST /api/validate_chirp", validateChirp)
+
+	serveMux.HandleFunc("POST /api/users", handlerCreateUser)
 
 	server := http.Server{
 		Addr:    ":8080",
