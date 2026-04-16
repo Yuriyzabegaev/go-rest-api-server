@@ -5,13 +5,35 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sync/atomic"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/yuriyzabegaev/go_server/internal/database"
 
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
-	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
+type apiConfig struct {
+	fileserverHits atomic.Int32
+	db             *database.Queries
+}
+
+type User struct {
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Email     string    `json:"email"`
+}
+
 const STATUS_SUCCESS = 200
+const STATUS_SUCCESS_CREATED = 201
+const STATUS_ERROR_CONFLICT = 409
+const STATUS_ERROR_FORBIDDEN = 403
+const STATUS_ERROR_500 = 500
+
+const ENV_PLATFORM_DEV = "dev"
 
 func main() {
 	godotenv.Load()
@@ -27,7 +49,7 @@ func main() {
 	serveMux := http.NewServeMux()
 
 	apiCfg := apiConfig{
-		dbQueries: database.New(db),
+		db: database.New(db),
 	}
 
 	serveMux.Handle(
@@ -37,14 +59,13 @@ func main() {
 		),
 	)
 
-
 	serveMux.HandleFunc("GET /admin/metrics", apiCfg.accessFileserverHits)
-	serveMux.HandleFunc("POST /admin/reset", apiCfg.resetFileserverHits)
+	serveMux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
 
 	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
 	serveMux.HandleFunc("POST /api/validate_chirp", validateChirp)
 
-	serveMux.HandleFunc("POST /api/users", handlerCreateUser)
+	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
 
 	server := http.Server{
 		Addr:    ":8080",

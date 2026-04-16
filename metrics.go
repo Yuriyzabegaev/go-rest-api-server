@@ -3,15 +3,8 @@ package main
 import (
 	"fmt"
 	"net/http"
-	"sync/atomic"
-
-	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
-type apiConfig struct {
-	fileserverHits atomic.Int32
-	dbQueries *database.Queries
-}
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -30,10 +23,4 @@ func (cfg *apiConfig) accessFileserverHits(w http.ResponseWriter, r *http.Reques
     <p>Chirpy has been visited %d times!</p>
   </body>
 </html>`, cfg.fileserverHits.Load())
-}
-
-func (cfg *apiConfig) resetFileserverHits(w http.ResponseWriter, r *http.Request) {
-	cfg.fileserverHits.Store(0)
-	w.WriteHeader(STATUS_SUCCESS)
-	w.Write([]byte("200 OK"))
 }
