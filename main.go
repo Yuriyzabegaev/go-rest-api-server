@@ -16,14 +16,20 @@ type apiConfig struct {
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cfg.fileserverHits.Store(cfg.fileserverHits.Add(1))
-		log.Printf("New value: %d", cfg.fileserverHits.Load())
 		next.ServeHTTP(w, r)
 	})
 }
 
 func (cfg *apiConfig) accessFileserverHits(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html")
 	w.WriteHeader(STATUS_SUCCESS)
-	fmt.Fprintf(w, "Hits: %d", cfg.fileserverHits.Load())
+	fmt.Fprintf(w,
+		`<html>
+  <body>
+    <h1>Welcome, Chirpy Admin</h1>
+    <p>Chirpy has been visited %d times!</p>
+  </body>
+</html>`, cfg.fileserverHits.Load())
 }
 
 func (cfg *apiConfig) reserFileserverHits(w http.ResponseWriter, r *http.Request) {
@@ -45,15 +51,14 @@ func main() {
 		),
 	)
 
-	serveMux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		header := w.Header()
-		header.Set("Content-Type", "text/plain; charset=utf-8")
+	serveMux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(STATUS_SUCCESS)
 		w.Write([]byte("200 OK"))
 	})
 
-	serveMux.HandleFunc("/metrics", apiCfg.accessFileserverHits)
-	serveMux.HandleFunc("/reset", apiCfg.reserFileserverHits)
+	serveMux.HandleFunc("GET /admin/metrics", apiCfg.accessFileserverHits)
+	serveMux.HandleFunc("POST /admin/reset", apiCfg.reserFileserverHits)
 
 	server := http.Server{
 		Addr:    ":8080",
