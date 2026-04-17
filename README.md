@@ -1,4 +1,4 @@
-This repo has a simple REST API server on GO, which I built during a recreational programming session following the tutorial at [Boot.dev](https://www.boot.dev/courses/learn-http-servers-golang).
+This repo is a simple REST API server on GO, which I built during a recreational programming session following the tutorial at [Boot.dev](https://www.boot.dev/courses/learn-http-servers-golang).
 
 The API allows creation of users, which can post short messages -- "chirps". One can see other users' chirp without authorization, but posting or editing requires authorization. 
 
@@ -10,6 +10,7 @@ The API allows creation of users, which can post short messages -- "chirps". One
 * Authetication with email and password
 * JWT to authentify logged in users
 * Refresh token to renew JWT 
+* Unit tests for everything related authentication.
 
 # How to run it
 1. Create the `.env` file and fill in the environmental variables based on `.env.example` file.
