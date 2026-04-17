@@ -28,6 +28,7 @@ type User struct {
 	Email        string    `json:"email"`
 	Token        string    `json:"token"`
 	RefreshToken string    `json:"refresh_token"`
+	IsChirpyRed  bool      `json:"is_chirpy_red"`
 }
 
 type Chirp struct {
@@ -85,6 +86,8 @@ func main() {
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerListChiprs)
 	serveMux.HandleFunc("GET /api/chirps/{id}", apiCfg.handlerGetChirp)
 	serveMux.HandleFunc("DELETE /api/chirps/{id}", apiCfg.handlerDeleteChirp)
+
+	serveMux.HandleFunc("POST /api/polka/webhooks", apiCfg.handlerWebhookEvent)
 
 	server := http.Server{
 		Addr:    addr,
