@@ -10,7 +10,7 @@ The API allows creation of users, which can post short messages -- "chirps". One
 * Authetication with email and password
 * JWT to authentify logged in users
 * Refresh token to renew JWT 
-* Unit tests for everything related authentication.
+* Unit tests for the `auth` sub-package
 
 # How to run it
 1. Create the `.env` file and fill in the environmental variables based on `.env.example` file.
