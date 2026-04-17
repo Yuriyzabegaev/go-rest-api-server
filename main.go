@@ -22,11 +22,12 @@ type apiConfig struct {
 }
 
 type User struct {
-	ID        uuid.UUID `json:"id"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	Email     string    `json:"email"`
-	Token     string    `json:"token"`
+	ID           uuid.UUID `json:"id"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+	Email        string    `json:"email"`
+	Token        string    `json:"token"`
+	RefreshToken string    `json:"refresh_token"`
 }
 
 type Chirp struct {
@@ -39,6 +40,7 @@ type Chirp struct {
 
 const STATUS_SUCCESS_200 = 200
 const STATUS_SUCCESS_CREATED = 201
+const STATUS_SUCCESS_NO_CONTENT = 204
 const STATUS_ERROR_400 = 400
 const STATUS_ERROR_UNAUTHORIZED = 401
 const STATUS_ERROR_FORBIDDEN = 403
@@ -85,6 +87,8 @@ func main() {
 
 	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
 	serveMux.HandleFunc("POST /api/login", apiCfg.handlerLogIn)
+	serveMux.HandleFunc("POST /api/refresh", apiCfg.handlerRefreshToken)
+	serveMux.HandleFunc("POST /api/revoke", apiCfg.handlerRevokeToken)
 
 	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerCreateChirp)
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerListChiprs)

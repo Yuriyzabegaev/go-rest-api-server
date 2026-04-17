@@ -5,11 +5,25 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/yuriyzabegaev/go_server/internal/auth"
 	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
 const HOUR = 60 * 60
+const DAY = 24 * HOUR
+
+func makeJwtDefaultDuration(userID uuid.UUID, tokenSecret string) (string, error) {
+	accessTokenDuration, err := time.ParseDuration(fmt.Sprintf("%ds", HOUR))
+	if err != nil {
+		return "", err
+	}
+	return auth.MakeJWT(
+		userID,
+		tokenSecret,
+		accessTokenDuration,
+	)
+}
 
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	params := struct {
@@ -45,16 +59,12 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 
 func (cfg *apiConfig) handlerLogIn(w http.ResponseWriter, r *http.Request) {
 	params := struct {
-		Email            string `json:"email"`
-		Password         string `json:"password"`
-		ExpiresInSeconds int    `json:"expires_in_seconds"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}{}
 
 	if decodeJsonRequest(w, r, &params) != nil {
 		return
-	}
-	if params.ExpiresInSeconds == 0 || params.ExpiresInSeconds > HOUR {
-		params.ExpiresInSeconds = HOUR
 	}
 
 	user, err := cfg.db.GetUserByEmail(r.Context(), params.Email)
@@ -69,15 +79,25 @@ func (cfg *apiConfig) handlerLogIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	duration, err := time.ParseDuration(fmt.Sprintf("%ds", params.ExpiresInSeconds))
+	jwtToken, err := makeJwtDefaultDuration(user.ID, cfg.jwlSecret)
 	if err != nil {
 		respondWithError(w, STATUS_ERROR_500, "Something went wrong")
 		return
 	}
-	jwtToken, err := auth.MakeJWT(
-		user.ID,
-		cfg.jwlSecret,
-		duration,
+
+	refreshToken := auth.MakeRefreshToken()
+	refreshTokenDuration, err := time.ParseDuration(fmt.Sprintf("%ds", 60*DAY))
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_500, "Something went wrong")
+		return
+	}
+	refreshTokenValue, err := cfg.db.CreateRefreshToken(
+		r.Context(),
+		database.CreateRefreshTokenParams{
+			Token:     refreshToken,
+			UserID:    user.ID,
+			ExpiresAt: time.Now().Add(refreshTokenDuration),
+		},
 	)
 	if err != nil {
 		respondWithError(w, STATUS_ERROR_500, "Something went wrong")
@@ -85,10 +105,61 @@ func (cfg *apiConfig) handlerLogIn(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithJSON(w, STATUS_SUCCESS_200, User{
-		ID:        user.ID,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
-		Email:     user.Email,
-		Token:     jwtToken,
+		ID:           user.ID,
+		CreatedAt:    user.CreatedAt,
+		UpdatedAt:    user.UpdatedAt,
+		Email:        user.Email,
+		Token:        jwtToken,
+		RefreshToken: refreshTokenValue.Token,
 	})
+}
+
+func (cfg *apiConfig) handlerRefreshToken(w http.ResponseWriter, r *http.Request) {
+	refreshTokenFromRequest, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Bad Authorization token")
+		return
+	}
+
+	refreshToken, err := cfg.db.GetRefreshToken(r.Context(), refreshTokenFromRequest)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Bad Authorization token")
+		return
+	}
+	if time.Now().After(refreshToken.ExpiresAt) {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Refresh token expired")
+		return
+	}
+	if refreshToken.RevokedAt.Valid {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Refresh token was revoked")
+		return
+	}
+
+	jwtToken, err := makeJwtDefaultDuration(refreshToken.UserID, cfg.jwlSecret)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_500, "Something went wrong")
+		return
+	}
+
+	respondWithJSON(w, STATUS_SUCCESS_200, struct {
+		Token string `json:"token"`
+	}{
+		Token: jwtToken,
+	})
+}
+
+func (cfg *apiConfig) handlerRevokeToken(w http.ResponseWriter, r *http.Request) {
+	refreshTokenFromRequest, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Bad Authorization token")
+		return
+	}
+
+	_, err = cfg.db.RevokeRefreshToken(r.Context(), refreshTokenFromRequest)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Bad Authorization token")
+		return
+	}
+
+	respondWithJSON(w, STATUS_SUCCESS_NO_CONTENT, struct{}{})
 }
