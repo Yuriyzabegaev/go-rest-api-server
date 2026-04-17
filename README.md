@@ -30,3 +30,5 @@ curl -X POST http://localhost:8080/admin/reset -d '{
 curl http://localhost:8080/chirps/ | jq
 
 ```
+
+See `/docs/Endpoints.md`.
