@@ -51,13 +51,21 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 	return uuid.Parse(subject)
 }
 
-func GetBearerToken(headers http.Header) (string, error) {
-	bearerToken := headers.Get("Authorization")
-	token, found := strings.CutPrefix(bearerToken, "Bearer ")
+func GetFromHeaders(headers http.Header, key, prefix string) (string, error) {
+	valueWithPrefix := headers.Get("Authorization")
+	value, found := strings.CutPrefix(valueWithPrefix, prefix)
 	if !found {
-		return "", fmt.Errorf("incorrect Authorization token: %s", bearerToken)
+		return "", fmt.Errorf("incorrect %s header value: %s", key, valueWithPrefix)
 	}
-	return token, nil
+	return value, nil
+}
+
+func GetBearerToken(headers http.Header) (string, error) {
+	return GetFromHeaders(headers, "Authorization", "Bearer ")
+}
+
+func GetAPIKey(headers http.Header) (string, error) {
+	return GetFromHeaders(headers, "Authorization", "ApiKey ")
 }
 
 func MakeRefreshToken() string {

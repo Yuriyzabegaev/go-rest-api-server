@@ -46,7 +46,19 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 }
 
 func (cfg *apiConfig) handlerListChiprs(w http.ResponseWriter, r *http.Request) {
-	chirps, err := cfg.db.ListChirps(r.Context())
+	authorIdFromRequest := r.URL.Query().Get("author_id")
+	authorId := uuid.NullUUID{Valid: false}
+	if authorIdFromRequest != "" {
+		id, err := uuid.Parse(authorIdFromRequest)
+		if err != nil {
+			respondWithError(w, http.StatusBadRequest, "Bad author_id")
+			return
+		}
+		authorId.UUID = id
+		authorId.Valid = true
+	}
+
+	chirps, err := cfg.db.ListChirps(r.Context(), authorId)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "Something went wrong.")
 		return

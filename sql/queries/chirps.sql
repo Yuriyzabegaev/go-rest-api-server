@@ -7,6 +7,7 @@ RETURNING *;
 
 -- name: ListChirps :many
 SELECT * FROM chirps
+where user_id = coalesce(sqlc.narg('UserID'), user_id)
 ORDER BY created_at ASC;
 
 -- name: GetChirpById :one

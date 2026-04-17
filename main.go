@@ -19,6 +19,7 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
 	jwlSecret      string
+	polkaKey       string
 }
 
 type User struct {
@@ -52,12 +53,18 @@ func main() {
 
 	jwlSecret := os.Getenv("JWL_SECRET")
 	if jwlSecret == "" {
-		log.Fatalln("Could not fetch JWL secret from environemnt.")
+		log.Fatalln("Could not fetch JWL_SECRET from environemnt.")
+	}
+
+	polkaKey := os.Getenv("POLKA_KEY")
+	if polkaKey == "" {
+		log.Fatalln("Could not fetch POLKA_KEY from environemnt.")
 	}
 
 	apiCfg := apiConfig{
 		db:        database.New(db),
 		jwlSecret: jwlSecret,
+		polkaKey:  polkaKey,
 	}
 
 	const port = "8080"
@@ -87,7 +94,7 @@ func main() {
 	serveMux.HandleFunc("GET /api/chirps/{id}", apiCfg.handlerGetChirp)
 	serveMux.HandleFunc("DELETE /api/chirps/{id}", apiCfg.handlerDeleteChirp)
 
-	serveMux.HandleFunc("POST /api/polka/webhooks", apiCfg.handlerWebhookEvent)
+	serveMux.HandleFunc("POST /api/polka/webhooks", apiCfg.handlerPolkaEvent)
 
 	server := http.Server{
 		Addr:    addr,
