@@ -4,13 +4,24 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
+	"github.com/yuriyzabegaev/go_server/internal/auth"
 	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
 func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request) {
+	jwtToken, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Invalid token")
+		return
+	}
+	user_id, err := auth.ValidateJWT(jwtToken, cfg.jwlSecret)
+	if err != nil {
+		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, err.Error())
+		return
+	}
+
 	params := struct {
-		Body   string    `json:"body"`
-		UserId uuid.UUID `json:"user_id"`
+		Body string `json:"body"`
 	}{}
 
 	if decodeJsonRequest(w, r, &params) != nil {
@@ -20,11 +31,12 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 	validatedChirpBody, err := validateChirp(params.Body)
 	if err != nil {
 		respondWithError(w, STATUS_ERROR_400, err.Error())
+		return
 	}
 
 	chirp, err := cfg.db.CreateChirp(r.Context(), database.CreateChirpParams{
 		Body:   validatedChirpBody,
-		UserID: params.UserId,
+		UserID: user_id,
 	})
 	if err != nil {
 		respondWithError(w, STATUS_ERROR_CONFLICT, "Failed to create chirp.")

@@ -18,6 +18,7 @@ import (
 type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
+	jwlSecret      string
 }
 
 type User struct {
@@ -25,6 +26,7 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Email     string    `json:"email"`
+	Token     string    `json:"token"`
 }
 
 type Chirp struct {
@@ -55,13 +57,19 @@ func main() {
 		log.Fatalln("Could not connect to database.")
 	}
 
+	jwlSecret := os.Getenv("JWL_SECRET")
+	if jwlSecret == "" {
+		log.Fatalln("Could not fetch JWL secret from environemnt.")
+	}
+
+	apiCfg := apiConfig{
+		db:        database.New(db),
+		jwlSecret: jwlSecret,
+	}
+
 	const port = "8080"
 	const addr = ":" + port
 	serveMux := http.NewServeMux()
-
-	apiCfg := apiConfig{
-		db: database.New(db),
-	}
 
 	serveMux.Handle(
 		"/app/",
