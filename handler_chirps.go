@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/yuriyzabegaev/go_server/internal/database"
@@ -62,6 +63,12 @@ func (cfg *apiConfig) handlerListChiprs(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "Something went wrong.")
 		return
+	}
+
+	// Sorting
+	sortFromRequest := r.URL.Query().Get("sort")
+	if sortFromRequest == "desc" {
+		slices.Reverse(chirps)
 	}
 
 	chirpsListed := make([]Chirp, len(chirps))

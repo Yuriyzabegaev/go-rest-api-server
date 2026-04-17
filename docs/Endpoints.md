@@ -78,7 +78,8 @@ Returns: status code `204` if successful.
 List the chirps.
 
 Parameters:
-`author_id`: only return the chirps of the corresponding author.
+* `author_id`: only return the chirps of the corresponding author, optional.
+* `sort`: either `asc` or `desc`, optional.
 
 Returns: array of the following:
 * `id`
