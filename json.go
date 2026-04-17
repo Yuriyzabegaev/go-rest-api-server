@@ -16,12 +16,17 @@ func respondWithError(w http.ResponseWriter, code int, msg string) {
 }
 
 func respondWithJSON(w http.ResponseWriter, code int, payload any) {
+	w.WriteHeader(code)
+
+	if payload == nil || payload == struct{}{} {
+		return
+	}
+
 	payloadData, err := json.Marshal(payload)
 	if err != nil {
 		log.Printf("Failed to marshal json from %v. Error: %v", payload, err)
 	}
 
-	w.WriteHeader(code)
 	if _, err := w.Write(payloadData); err != nil {
 		log.Printf("Failed to send response to %v. Error: %v", payload, err)
 	}

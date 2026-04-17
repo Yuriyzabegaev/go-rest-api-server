@@ -4,19 +4,12 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/yuriyzabegaev/go_server/internal/auth"
 	"github.com/yuriyzabegaev/go_server/internal/database"
 )
 
 func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request) {
-	jwtToken, err := auth.GetBearerToken(r.Header)
+	user_id, err := cfg.requireAuthorizedUser(w, r)
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, "Invalid token")
-		return
-	}
-	user_id, err := auth.ValidateJWT(jwtToken, cfg.jwlSecret)
-	if err != nil {
-		respondWithError(w, STATUS_ERROR_UNAUTHORIZED, err.Error())
 		return
 	}
 
@@ -30,7 +23,7 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 
 	validatedChirpBody, err := validateChirp(params.Body)
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_400, err.Error())
+		respondWithError(w, http.StatusExpectationFailed, err.Error())
 		return
 	}
 
@@ -39,11 +32,11 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 		UserID: user_id,
 	})
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_CONFLICT, "Failed to create chirp.")
+		respondWithError(w, http.StatusConflict, "Failed to create chirp.")
 		return
 	}
 
-	respondWithJSON(w, STATUS_SUCCESS_CREATED, Chirp{
+	respondWithJSON(w, http.StatusCreated, Chirp{
 		ID:        chirp.ID,
 		CreatedAt: chirp.CreatedAt,
 		UpdatedAt: chirp.UpdatedAt,
@@ -55,7 +48,7 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 func (cfg *apiConfig) handlerListChiprs(w http.ResponseWriter, r *http.Request) {
 	chirps, err := cfg.db.ListChirps(r.Context())
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_400, "Something went wrong.")
+		respondWithError(w, http.StatusBadRequest, "Something went wrong.")
 		return
 	}
 
@@ -70,22 +63,22 @@ func (cfg *apiConfig) handlerListChiprs(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
-	respondWithJSON(w, STATUS_SUCCESS_200, chirpsListed)
+	respondWithJSON(w, http.StatusOK, chirpsListed)
 }
 
 func (cfg *apiConfig) handlerGetChirp(w http.ResponseWriter, r *http.Request) {
 	chirp_uuid, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_400, "Bad chirp UUID.")
+		respondWithError(w, http.StatusBadRequest, "Bad chirp UUID.")
 		return
 	}
 	chirp, err := cfg.db.GetChirpById(r.Context(), chirp_uuid)
 	if err != nil {
-		respondWithError(w, STATUS_ERROR_NOT_FOUND, "Chirp not found with this UUID.")
+		respondWithError(w, http.StatusNotFound, "Chirp not found with this UUID.")
 		return
 	}
 
-	respondWithJSON(w, STATUS_SUCCESS_200, Chirp{
+	respondWithJSON(w, http.StatusOK, Chirp{
 		ID:        chirp.ID,
 		CreatedAt: chirp.CreatedAt,
 		UpdatedAt: chirp.UpdatedAt,

@@ -14,7 +14,7 @@ func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 
 func (cfg *apiConfig) accessFileserverHits(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-	w.WriteHeader(STATUS_SUCCESS_200)
+	w.WriteHeader(http.StatusOK)
 	fmt.Fprintf(w,
 		`<html>
   <body>

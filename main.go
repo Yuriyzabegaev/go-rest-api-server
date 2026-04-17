@@ -38,16 +38,6 @@ type Chirp struct {
 	UserId    uuid.UUID `json:"user_id"`
 }
 
-const STATUS_SUCCESS_200 = 200
-const STATUS_SUCCESS_CREATED = 201
-const STATUS_SUCCESS_NO_CONTENT = 204
-const STATUS_ERROR_400 = 400
-const STATUS_ERROR_UNAUTHORIZED = 401
-const STATUS_ERROR_FORBIDDEN = 403
-const STATUS_ERROR_NOT_FOUND = 404
-const STATUS_ERROR_CONFLICT = 409
-const STATUS_ERROR_500 = 500
-
 const ENV_PLATFORM_DEV = "dev"
 
 func main() {
@@ -86,6 +76,7 @@ func main() {
 	serveMux.HandleFunc("GET /api/healthz", handlerHealthz)
 
 	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	serveMux.HandleFunc("PUT /api/users", apiCfg.handlerUpdateUser)
 	serveMux.HandleFunc("POST /api/login", apiCfg.handlerLogIn)
 	serveMux.HandleFunc("POST /api/refresh", apiCfg.handlerRefreshToken)
 	serveMux.HandleFunc("POST /api/revoke", apiCfg.handlerRevokeToken)
