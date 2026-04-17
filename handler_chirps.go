@@ -86,3 +86,34 @@ func (cfg *apiConfig) handlerGetChirp(w http.ResponseWriter, r *http.Request) {
 		UserId:    chirp.UserID,
 	})
 }
+
+func (cfg *apiConfig) handlerDeleteChirp(w http.ResponseWriter, r *http.Request) {
+	userId, err := cfg.requireAuthorizedUser(w, r)
+	if err != nil {
+		return
+	}
+
+	chirpId, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "Bad chirp UUID.")
+		return
+	}
+
+	chirp, err := cfg.db.GetChirpById(r.Context(), chirpId)
+	if err != nil {
+		respondWithError(w, http.StatusNotFound, "Chirp not found with this UUID.")
+		return
+	}
+	if chirp.UserID != userId {
+		respondWithError(w, http.StatusForbidden, "Unauthorized")
+		return
+	}
+
+	_, err = cfg.db.DeleteChirpById(r.Context(), database.DeleteChirpByIdParams{ID: chirpId, UserID: userId})
+	if err != nil {
+		respondWithError(w, http.StatusNotFound, "Chirp not found with this UUID.")
+		return
+	}
+
+	respondWithJSON(w, http.StatusNoContent, nil)
+}

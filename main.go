@@ -84,6 +84,7 @@ func main() {
 	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerCreateChirp)
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerListChiprs)
 	serveMux.HandleFunc("GET /api/chirps/{id}", apiCfg.handlerGetChirp)
+	serveMux.HandleFunc("DELETE /api/chirps/{id}", apiCfg.handlerDeleteChirp)
 
 	server := http.Server{
 		Addr:    addr,
