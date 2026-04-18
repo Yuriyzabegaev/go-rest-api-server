@@ -16,7 +16,8 @@ The API allows creation of users, which can post short messages -- "chirps". One
 1. Create the `.env` file and fill in the environmental variables based on `.env.example` file.
 2. Install the dependencies: 
 ```
-go mod tidy
+go install github.com/pressly/goose/v3/cmd/goose@latest
+go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
 ``` 
 3. Create a postgres database.
 4. Run migrations:
